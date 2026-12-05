@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Exam Prep Quizzes</title>
+<meta name="theme-color" content="#34596b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Quizzes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<style>
+  :root {
+    --bg: #eef1f2;
+    --surface: #ffffff;
+    --ink: #14232b;
+    --muted: #5a6b74;
+    --line: #cdd6da;
+    --steel: #34596b;
+    --on-steel: #ffffff;
+    --pick: #f2b705;
+    --pick-bg: #fff6d6;
+    --good: #1f7a4d;
+    --good-bg: #e2f3ea;
+    --bad: #b8332a;
+    --bad-bg: #fbe7e5;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f1a20;
+      --surface: #18262e;
+      --ink: #e8eef0;
+      --muted: #94a6ae;
+      --line: #2c4049;
+      --steel: #7fb0c6;
+      --on-steel: #0f1a20;
+      --pick: #f2b705;
+      --pick-bg: #3a3112;
+      --good: #4fc58b;
+      --good-bg: #123325;
+      --bad: #ff7d72;
+      --bad-bg: #3b1916;
+      color-scheme: dark;
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    line-height: 1.45;
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+  }
+  #app {
+    max-width: 640px; margin: 0 auto;
+    padding: calc(16px + env(safe-area-inset-top)) 16px calc(48px + env(safe-area-inset-bottom));
+  }
+  h1 { font-size: 1.6rem; line-height: 1.2; margin: 8px 0 6px; letter-spacing: -0.01em; }
+  h2 { font-size: 1.2rem; margin: 8px 0 6px; }
+  p { margin: 0 0 12px; }
+  .muted { color: var(--muted); }
+  button {
+    font: inherit; color: inherit; cursor: pointer;
+    border: 1.5px solid var(--line); background: var(--surface);
+    border-radius: 8px; padding: 12px 14px; min-height: 48px;
+  }
+  button:focus-visible, textarea:focus-visible { outline: 3px solid var(--pick); outline-offset: 2px; }
+  button.primary { background: var(--steel); border-color: var(--steel); color: var(--on-steel); font-weight: 600; }
+  button.ghost { background: transparent; }
+  button.danger { color: var(--bad); border-color: var(--bad); background: transparent; }
+  button.small { min-height: 36px; padding: 6px 12px; font-size: .9rem; }
+  button:disabled { opacity: 0.4; cursor: default; }
+  .row { display: flex; gap: 10px; }
+  .row > * { flex: 1; }
+  .stack > * + * { margin-top: 10px; }
+
+  .pipe { display: flex; align-items: center; margin: 4px 0 14px; }
+  .pipe .flange { width: 8px; height: 22px; background: var(--steel); border-radius: 2px; flex: none; }
+  .pipe .run { flex: 1; height: 12px; background: var(--line); position: relative; overflow: hidden; }
+  .pipe .fill { position: absolute; inset: 0 auto 0 0; background: var(--steel); width: 0; transition: width .25s ease; }
+  @media (prefers-reduced-motion: reduce) { .pipe .fill { transition: none; } }
+  .meta { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: .9rem; color: var(--muted); }
+
+  .tcard {
+    display: block; width: 100%; text-align: left; margin-bottom: 10px; padding: 14px 16px;
+    border-left: 6px solid var(--steel);
+  }
+  .tcard .tt { font-weight: 700; font-size: 1.05rem; }
+  .tcard .ts { font-size: .88rem; color: var(--muted); margin-top: 2px; }
+  .tag { display: inline-block; font-size: .78rem; font-weight: 700; padding: 2px 8px; border-radius: 6px; background: var(--pick-bg); border: 1.5px solid var(--pick); color: var(--ink); margin-left: 6px; vertical-align: 2px; }
+
+  .qtext { font-size: 1.12rem; font-weight: 600; margin: 14px 0 16px; }
+  .opt { display: flex; gap: 12px; align-items: flex-start; width: 100%; text-align: left; margin-bottom: 10px; padding: 14px; border-left-width: 6px; }
+  .opt .letter { font-weight: 700; min-width: 1.2em; color: var(--steel); }
+  .opt.sel { background: var(--pick-bg); border-color: var(--pick); }
+  .opt.sel .letter { color: var(--ink); }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(52px, 1fr)); gap: 8px; margin: 12px 0 16px; }
+  .cell { padding: 0; min-height: 48px; font-weight: 600; }
+  .cell.done { background: var(--steel); border-color: var(--steel); color: var(--on-steel); }
+  .cell.here { outline: 3px solid var(--pick); outline-offset: 1px; }
+
+  .score { background: var(--surface); border: 1.5px solid var(--line); border-radius: 10px; padding: 18px; margin: 12px 0 16px; }
+  .score .big { font-size: 2.6rem; font-weight: 700; line-height: 1; }
+  .card { background: var(--surface); border: 1.5px solid var(--line); border-left: 6px solid var(--bad); border-radius: 8px; padding: 14px; margin-bottom: 12px; }
+  .card.all-ok { border-left-color: var(--good); }
+  .card .qn { font-size: .85rem; color: var(--muted); margin-bottom: 4px; }
+  .card .qq { font-weight: 600; margin-bottom: 10px; }
+  .ans { padding: 8px 10px; border-radius: 6px; margin-bottom: 6px; font-size: .95rem; }
+  .ans.you { background: var(--bad-bg); }
+  .ans.right { background: var(--good-bg); }
+  .page { display: inline-block; margin-top: 6px; padding: 4px 10px; border-radius: 6px; border: 1.5px solid var(--steel); color: var(--steel); font-weight: 700; font-size: .95rem; }
+  .note { margin-top: 8px; font-size: .88rem; color: var(--muted); }
+  .tabs { display: flex; gap: 8px; margin-bottom: 12px; }
+  .tabs button { flex: 1; }
+  .tabs button.on { background: var(--steel); color: var(--on-steel); border-color: var(--steel); }
+  label.chk { display: flex; align-items: center; gap: 10px; min-height: 44px; }
+  label.chk input { width: 20px; height: 20px; }
+  label.chk select { font: inherit; color: inherit; background: var(--surface); border: 1.5px solid var(--line); border-radius: 8px; padding: 8px 10px; min-height: 40px; margin-left: auto; }
+  textarea {
+    width: 100%; min-height: 220px; padding: 12px; border: 1.5px solid var(--line); border-radius: 8px;
+    background: var(--surface); color: var(--ink); font: .85rem/1.4 ui-monospace, Menlo, Consolas, monospace;
+  }
+  .msg { padding: 10px 12px; border-radius: 8px; margin: 10px 0; font-size: .92rem; }
+  .msg.err { background: var(--bad-bg); }
+  .msg.ok { background: var(--good-bg); }
+  .foot { margin-top: 20px; font-size: .82rem; color: var(--muted); }
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script src="tests.js"></script>
+<script>
+/* ---------- storage ---------- */
+const LS = {
+  get(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); return v === null ? d : v; } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+};
+const getCustom = () => LS.get("pq_custom", []);
+const getStats = () => LS.get("pq_stats", {});
+const getSaves = () => LS.get("pq_saves", {});
+const allTests = () => [].concat(window.TESTS || [], getCustom().map(t => Object.assign({}, t, { custom: true })));
+
+/* ---------- helpers ---------- */
+const L = ["A", "B", "C", "D", "E", "F"];
+const app = document.getElementById("app");
+const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+const S = { view: "home", test: null, order: [], i: 0, ans: {}, shuffle: false, count: 0, tab: "missed", partial: false, msg: null };
+const qs = () => S.test.questions;
+const ref = () => S.test.refLabel || "Reference page";
+const toTop = () => window.scrollTo(0, 0);
+const go = v => { S.view = v; render(); toTop(); };
+
+function shuffled(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+function answered() { return S.order.filter(k => S.ans[k] !== undefined).length; }
+function pipe() {
+  const pct = Math.round(answered() / S.order.length * 100);
+  return `<div class="pipe" aria-hidden="true"><div class="flange"></div><div class="run"><div class="fill" style="width:${pct}%"></div></div><div class="flange"></div></div>`;
+}
+function saveProgress() {
+  if (S.partial) return;
+  const s = getSaves();
+  s[S.test.id] = { order: S.order, i: S.i, ans: S.ans, shuffle: S.shuffle };
+  LS.set("pq_saves", s);
+}
+function clearProgress(id) { const s = getSaves(); delete s[id]; LS.set("pq_saves", s); }
+
+function beginTest(test, idxs, partial) {
+  S.test = test; S.partial = !!partial;
+  S.order = S.shuffle && !partial ? shuffled(idxs) : idxs.slice();
+  S.ans = {}; S.i = 0; S.tab = "missed";
+  saveProgress();
+  go("q");
+}
+
+function render() {
+  ({ home: renderHome, intro: renderIntro, q: renderQ, grid: renderGrid, results: renderResults, add: renderAdd })[S.view]();
+}
+
+/* ---------- home ---------- */
+function renderHome() {
+  const tests = allTests(), stats = getStats(), saves = getSaves();
+  app.innerHTML = `
+    <h1>Practice tests</h1>
+    <p class="muted">Pick a test. Missed questions come back with the page to review.</p>
+    ${tests.map((t, idx) => {
+      const st = stats[t.id], sv = saves[t.id];
+      const line = [`${t.questions.length} questions`, st ? `Last ${st.last}/${st.total} · Best ${st.bestPct}%` : "Not taken yet"].join(" · ");
+      return `<button class="tcard" data-t="${idx}"><div class="tt">${esc(t.title)}${sv ? '<span class="tag">In progress</span>' : ""}</div><div class="ts">${line}</div></button>`;
+    }).join("") || "<p>No tests yet.</p>"}
+    <div class="stack" style="margin-top:14px"><button id="add" class="ghost">Add a test</button></div>
+    <div class="foot">Scores, progress and added tests are saved on this device.</div>`;
+  app.querySelectorAll(".tcard").forEach(b => b.onclick = () => { S.test = allTests()[+b.dataset.t]; S.msg = null; S.count = 0; go("intro"); });
+  document.getElementById("add").onclick = () => { S.msg = null; go("add"); };
+}
+
+/* ---------- intro ---------- */
+function renderIntro() {
+  const t = S.test, sv = getSaves()[t.id], st = getStats()[t.id];
+  const resumable = sv && Array.isArray(sv.order) && sv.order.every(k => k >= 0 && k < t.questions.length);
+  app.innerHTML = `
+    <h1>${esc(t.title)}</h1>
+    <p class="muted">${t.questions.length} questions${st ? ` · Last ${st.last}/${st.total}, best ${st.bestPct}%` : ""}</p>
+    <label class="chk"><input type="checkbox" id="shuf" ${S.shuffle ? "checked" : ""}> Shuffle question order</label>
+    ${t.questions.length > 10 ? `<label class="chk">How many questions
+      <select id="cnt">
+        <option value="0">All ${t.questions.length}</option>
+        ${[10, 25, 50, 100].filter(n => n < t.questions.length).map(n => `<option value="${n}" ${S.count === n ? "selected" : ""}>${n} random</option>`).join("")}
+      </select></label>` : ""}
+    <div class="stack" style="margin-top:12px">
+      ${resumable ? `<button class="primary" id="resume">Resume (${Object.keys(sv.ans).length} answered)</button>` : ""}
+      <button class="${resumable ? "" : "primary"}" id="start">${resumable ? "Start over" : "Start test"}</button>
+      <button class="ghost" id="home">Back to tests</button>
+      ${t.custom ? `<button class="danger" id="del">Delete this test</button>` : ""}
+    </div>`;
+  document.getElementById("shuf").onchange = e => { S.shuffle = e.target.checked; };
+  const cnt = document.getElementById("cnt");
+  if (cnt) cnt.onchange = e => { S.count = +e.target.value; };
+  document.getElementById("start").onclick = () => {
+    let idxs = t.questions.map((_, k) => k);
+    if (S.count && S.count < idxs.length) idxs = shuffled(idxs).slice(0, S.count).sort((a, b) => a - b);
+    beginTest(t, idxs, false);
+  };
+  document.getElementById("home").onclick = () => go("home");
+  const r = document.getElementById("resume");
+  if (r) r.onclick = () => { S.order = sv.order; S.i = Math.min(sv.i, sv.order.length - 1); S.ans = sv.ans; S.shuffle = !!sv.shuffle; S.partial = false; go("q"); };
+  const d = document.getElementById("del");
+  if (d) d.onclick = () => {
+    if (!confirm(`Delete "${t.title}"? This can't be undone.`)) return;
+    LS.set("pq_custom", getCustom().filter(x => x.id !== t.id));
+    clearProgress(t.id);
+    const st2 = getStats(); delete st2[t.id]; LS.set("pq_stats", st2);
+    go("home");
+  };
+}
+
+/* ---------- question ---------- */
+function renderQ() {
+  const k = S.order[S.i], q = qs()[k], sel = S.ans[k];
+  const last = S.i === S.order.length - 1;
+  app.innerHTML = `
+    ${pipe()}
+    <div class="meta"><span>Question ${S.i + 1} of ${S.order.length}</span><span>${answered()} answered</span></div>
+    <div class="qtext">${esc(q.q)}</div>
+    <div role="radiogroup" aria-label="Answer choices">
+      ${q.o.map((t, j) => `<button class="opt ${sel === j ? "sel" : ""}" role="radio" aria-checked="${sel === j}" data-k="${j}"><span class="letter">${L[j]}.</span><span>${esc(t)}</span></button>`).join("")}
+    </div>
+    <div class="row" style="margin-top:6px">
+      <button id="prev" ${S.i === 0 ? "disabled" : ""}>Back</button>
+      <button id="grid" class="ghost">All questions</button>
+      ${last ? `<button id="submit" class="primary">Submit</button>` : `<button id="next" class="primary">Next</button>`}
+    </div>`;
+  app.querySelectorAll(".opt").forEach(b => b.onclick = () => { S.ans[k] = +b.dataset.k; saveProgress(); renderQ(); });
+  document.getElementById("prev").onclick = () => { S.i--; saveProgress(); renderQ(); toTop(); };
+  document.getElementById("grid").onclick = () => { saveProgress(); go("grid"); };
+  const nx = document.getElementById("next");
+  if (nx) nx.onclick = () => { S.i++; saveProgress(); renderQ(); toTop(); };
+  const sb = document.getElementById("submit");
+  if (sb) sb.onclick = () => go("grid");
+}
+
+/* ---------- grid / submit ---------- */
+function renderGrid() {
+  const left = S.order.length - answered();
+  app.innerHTML = `
+    ${pipe()}
+    <h2>Pick a question</h2>
+    <p class="muted">${answered()} of ${S.order.length} answered. Filled squares are answered.</p>
+    <div class="grid">
+      ${S.order.map((k, idx) => `<button class="cell ${S.ans[k] !== undefined ? "done" : ""} ${idx === S.i ? "here" : ""}" data-i="${idx}" aria-label="Question ${idx + 1}${S.ans[k] !== undefined ? ", answered" : ""}">${idx + 1}</button>`).join("")}
+    </div>
+    <div class="stack">
+      <button id="back" class="ghost">Back to question</button>
+      <button id="finish" class="primary">Submit test${left ? ` (${left} unanswered)` : ""}</button>
+      <button id="exit" class="ghost">Save and exit to tests</button>
+    </div>`;
+  app.querySelectorAll(".cell").forEach(b => b.onclick = () => { S.i = +b.dataset.i; saveProgress(); go("q"); });
+  document.getElementById("back").onclick = () => go("q");
+  document.getElementById("exit").onclick = () => { saveProgress(); go("home"); };
+  document.getElementById("finish").onclick = () => {
+    if (left && !confirm(`${left} question${left > 1 ? "s are" : " is"} unanswered and will count as missed. Submit anyway?`)) return;
+    if (!S.partial) {
+      const total = S.order.length;
+      const right = S.order.filter(k => S.ans[k] === qs()[k].a).length;
+      const stats = getStats(), prev = stats[S.test.id];
+      const pct = Math.round(right / total * 100);
+      stats[S.test.id] = { last: right, total, lastPct: pct, bestPct: Math.max(pct, prev ? prev.bestPct : 0) };
+      LS.set("pq_stats", stats);
+      clearProgress(S.test.id);
+    }
+    S.tab = "missed"; go("results");
+  };
+}
+
+/* ---------- results ---------- */
+function renderResults() {
+  const total = S.order.length;
+  const missed = S.order.filter(k => S.ans[k] !== qs()[k].a);
+  const right = total - missed.length;
+  const pct = Math.round(right / total * 100);
+  const list = S.tab === "missed" ? missed : S.order;
+  const cards = list.map(k => {
+    const q = qs()[k], mine = S.ans[k], ok = mine === q.a;
+    const num = S.order.indexOf(k) + 1;
+    return `<div class="card ${ok ? "all-ok" : ""}">
+      <div class="qn">Question ${S.partial ? "" : num + " "}${S.partial ? "" : "· "}${ok ? "correct" : mine === undefined ? "not answered" : "missed"}</div>
+      <div class="qq">${esc(q.q)}</div>
+      ${ok ? "" : `<div class="ans you"><b>Your answer:</b> ${mine === undefined ? "None" : `${L[mine]}. ${esc(q.o[mine])}`}</div>`}
+      <div class="ans right"><b>Correct:</b> ${L[q.a]}. ${esc(q.o[q.a])}</div>
+      ${q.p ? `<span class="page">${esc(ref())} ${esc(q.p)}</span>` : ""}
+      ${q.note ? `<div class="note">${esc(q.note)}</div>` : ""}
+    </div>`;
+  }).join("");
+  app.innerHTML = `
+    <h1>${esc(S.test.title)}</h1>
+    <div class="score">
+      <div class="big">${right}/${total}</div>
+      <div class="muted">${pct}% correct${missed.length ? ` · ${missed.length} to review` : ""}${S.partial ? " · missed-only retake" : ""}</div>
+    </div>
+    <div class="tabs" role="tablist">
+      <button class="${S.tab === "missed" ? "on" : ""}" id="tm">Missed (${missed.length})</button>
+      <button class="${S.tab === "all" ? "on" : ""}" id="ta">All questions</button>
+    </div>
+    ${cards || `<p>You got every question right.</p>`}
+    <div class="stack" style="margin-top:16px">
+      ${missed.length ? `<button class="primary" id="retry">Retake missed questions (${missed.length})</button>` : ""}
+      <button id="again">Retake the full test</button>
+      <button class="ghost" id="home">Back to tests</button>
+    </div>`;
+  document.getElementById("tm").onclick = () => { S.tab = "missed"; renderResults(); };
+  document.getElementById("ta").onclick = () => { S.tab = "all"; renderResults(); };
+  const r = document.getElementById("retry");
+  if (r) r.onclick = () => beginTest(S.test, missed, true);
+  document.getElementById("again").onclick = () => beginTest(S.test, S.test.questions.map((_, k) => k), false);
+  document.getElementById("home").onclick = () => go("home");
+}
+
+/* ---------- add a test ---------- */
+const EXAMPLE = `{
+  "title": "My new test",
+  "refLabel": "Book page",
+  "questions": [
+    {
+      "q": "Question text here?",
+      "o": ["Choice A", "Choice B", "Choice C", "Choice D"],
+      "a": 2,
+      "p": "4-12"
+    }
+  ]
+}`;
+
+function validateTest(t) {
+  if (!t || typeof t !== "object") throw new Error("Each test must be an object.");
+  if (typeof t.title !== "string" || !t.title.trim()) throw new Error("A test is missing its title.");
+  if (!Array.isArray(t.questions) || !t.questions.length) throw new Error(`"${t.title}" has no questions.`);
+  t.questions.forEach((q, i) => {
+    const n = i + 1;
+    if (typeof q.q !== "string" || !q.q.trim()) throw new Error(`Question ${n} is missing its text ("q").`);
+    if (!Array.isArray(q.o) || q.o.length < 2 || q.o.length > 6) throw new Error(`Question ${n} needs 2 to 6 choices ("o").`);
+    if (!Number.isInteger(q.a) || q.a < 0 || q.a >= q.o.length) throw new Error(`Question ${n}: "a" must be the correct choice's position, starting at 0 for A.`);
+  });
+  const slug = t.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "test";
+  return {
+    id: "c-" + slug,
+    title: t.title.trim(),
+    refLabel: typeof t.refLabel === "string" && t.refLabel.trim() ? t.refLabel.trim() : "Reference page",
+    questions: t.questions.map(q => ({ q: q.q, o: q.o.map(String), a: q.a, p: q.p ? String(q.p) : "", note: q.note ? String(q.note) : "" }))
+  };
+}
+
+function importText(text) {
+  const parsed = JSON.parse(text.trim());
+  const incoming = (Array.isArray(parsed) ? parsed : [parsed]).map(validateTest);
+  let custom = getCustom();
+  incoming.forEach(t => { custom = custom.filter(x => x.id !== t.id).concat(t); });
+  LS.set("pq_custom", custom);
+  return incoming;
+}
+
+function renderAdd() {
+  app.innerHTML = `
+    <h1>Add a test</h1>
+    <p class="muted">Paste test data below, or choose a .json file. Upload a new question PDF to Claude and ask for it in this format.</p>
+    <textarea id="txt" placeholder='${esc(EXAMPLE).replace(/'/g, "&#39;")}' spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+    ${S.msg ? `<div class="msg ${S.msg.ok ? "ok" : "err"}">${esc(S.msg.text)}</div>` : ""}
+    <div class="stack" style="margin-top:10px">
+      <button class="primary" id="save">Save test</button>
+      <button id="filebtn">Choose a .json file</button>
+      <input type="file" id="file" accept=".json,application/json,text/plain" hidden>
+      <button class="ghost" id="home">Back to tests</button>
+    </div>
+    <div class="foot">"a" is the position of the correct choice: 0 is A, 1 is B, 2 is C, 3 is D. "p" and "note" are optional. Saving a test with the same title replaces the old one.</div>`;
+  const txt = document.getElementById("txt");
+  const doImport = text => {
+    try {
+      const added = importText(text);
+      S.msg = { ok: true, text: `Added: ${added.map(t => `${t.title} (${t.questions.length})`).join(", ")}` };
+      txt.value = "";
+    } catch (e) {
+      S.msg = { ok: false, text: e instanceof SyntaxError ? "That isn't valid JSON. Check for a missing comma, quote or bracket." : e.message };
+    }
+    renderAdd();
+  };
+  document.getElementById("save").onclick = () => doImport(txt.value);
+  document.getElementById("filebtn").onclick = () => document.getElementById("file").click();
+  document.getElementById("file").onchange = e => {
+    const f = e.target.files[0]; if (!f) return;
+    const r = new FileReader(); r.onload = () => doImport(String(r.result)); r.readAsText(f);
+  };
+  document.getElementById("home").onclick = () => go("home");
+}
+
+render();
+
+if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
+  navigator.serviceWorker.register("sw.js").catch(() => {});
+}
+</script>
+</body>
+</html>
